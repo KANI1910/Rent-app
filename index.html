@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Rentify</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    body {
+      background-color: #f8f9fa;
+      transition: background-color 0.3s, color 0.3s;
+    }
+    .dark-mode {
+      background-color: #212529 !important;
+      color: #fff !important;
+    }
+    .card-img-top {
+      height: 200px;
+      object-fit: cover;
+    }
+    .navbar-brand {
+      font-weight: bold;
+    }
+    .product-card {
+      transition: transform 0.2s;
+    }
+    .product-card:hover {
+      transform: scale(1.03);
+    }
+    .category {
+      cursor: pointer;
+    }
+    .fav-btn-top-right {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: transparent;
+      border: none;
+      font-size: 1.5rem;
+      color: gray;
+    }
+    .favourite-active {
+      color: red !important;
+    }
+    .cart-btn:disabled {
+      cursor: not-allowed;
+    }
+    .dark-mode .card {
+      background-color: #343a40;
+      color: white;
+    }
+    .dark-mode .navbar {
+      background-color: #111 !important;
+    }
+    .dark-mode .btn-outline-success {
+      color: #fff;
+      border-color: #28a745;
+    }
+    #profile-section {
+      display: none;
+    }
+
+    /* Toggle switch */
+    .toggle-switch {
+      position: relative;
+      display: inline-block;
+      width: 34px;
+      height: 18px;
+      margin-left: 15px;
+      top: 6px;
+    }
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      transition: 0.4s;
+      border-radius: 34px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 14px;
+      width: 14px;
+      left: 2px;
+      bottom: 2px;
+      background-color: white;
+      transition: 0.4s;
+      border-radius: 50%;
+    }
+    input:checked + .slider {
+      background-color: #007bff;
+    }
+    input:checked + .slider:before {
+      transform: translateX(16px);
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Login/Register -->
+  <div id="auth-section" class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-body">
+            <h3 class="text-center mb-4">Create an Account</h3>
+            <form onsubmit="handleLogin(event)">
+              <div class="mb-3">
+                <label for="email" class="form-label">Email address</label>
+                <input type="email" class="form-control" id="email" required>
+              </div>
+              <div class="mb-3">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" class="form-control" id="password" required>
+              </div>ass
+              <button type="submit" class="btn btn-primary w-100">Register</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="main-section" style="display: none;">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="#">Rentify</a>
+        <form class="d-flex ms-auto">
+          <input class="form-control me-2" type="search" placeholder="Search items" aria-label="Search" id="searchInput">
+          <button class="btn btn-outline-success" type="button" onclick="searchItems()">Search</button>
+        </form>
+        <ul class="navbar-nav ms-3 align-items-center">
+          <li class="nav-item"><a class="nav-link" href="#" onclick="renderProducts(items)">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" onclick="viewOrders()">Orders</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" onclick="viewFavourites()">Favourites</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" onclick="viewCart()">Cart</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" onclick="viewProfile()">Profile</a></li>
+          <li class="nav-item">
+            <label class="toggle-switch">
+              <input type="checkbox" onchange="toggleDarkMode()">
+              <span class="slider"></span>
+            </label>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <div class="container mt-4" id="category-section">
+      <h4 class="mb-3">Categories</h4>
+      <div class="d-flex flex-wrap mb-4">
+        <span class="badge bg-primary p-2 m-1 category" onclick="filterCategory('Electronics')">Electronics</span>
+        <span class="badge bg-primary p-2 m-1 category" onclick="filterCategory('Furniture')">Furniture</span>
+        <span class="badge bg-primary p-2 m-1 category" onclick="filterCategory('Appliances')">Appliances</span>
+        <span class="badge bg-primary p-2 m-1 category" onclick="filterCategory('Cameras')">Cameras</span>
+        <span class="badge bg-primary p-2 m-1 category" onclick="filterCategory('Outdoor')">Outdoor</span>
+        <span class="badge bg-primary p-2 m-1 category" onclick="filterCategory('Tools')">Tools</span>
+        <span class="badge bg-primary p-2 m-1 category" onclick="filterCategory('Vehicles')">Vehicles</span>
+        <span class="badge bg-primary p-2 m-1 category" onclick="filterCategory('Fashion')">Fashion</span>
+      </div>
+      <div class="row" id="product-list"></div>
+    </div>
+
+    <div class="container mt-4" id="profile-section">
+      <h4 class="mb-3">Profile</h4>
+      <p><strong>Email:</strong> <span id="profile-email"></span></p>
+      <p><strong>Address:</strong> <input type="text" class="form-control" placeholder="Enter your address"></p>
+      <p><strong>Phone:</strong> <input type="text" class="form-control" placeholder="Enter your phone"></p>
+      <button class="btn btn-success mt-3" onclick="placeOrder()">Place Order</button>
+    </div>
+  </div>
+
+  <script>
+    const items = [
+      // Electronics
+      {
+        name: "MacBook Pro 16-inch",
+        price: 1200,
+        image: "https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8bWFjYm9vayUyMHByb3xlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=500&q=60",
+        category: "Electronics"
+      },
+      {
+        name: "Sony WH-1000XM4 Headphones",
+        price: 150,
+        image: "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NXx8aGVhZHBob25lc3xlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=500&q=60",
+        category: "Electronics"
+      },
+      {
+        name: "iPad Pro 12.9-inch",
+        price: 800,
+        image: "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8aXBhZHxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=500&q=60",
+        category: "Electronics"
+      },
+      
+      // Furniture
+      {
+        name: "Modern Leather Sofa",
+        price: 250,
+        image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8c29mYXxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=500&q=60",
+        category: "Furniture"
+      },
+      {
+        name: "Wooden Dining Table",
+        price: 180,
+        image: "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8ZGluaW5nJTIwdGFibGV8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60",
+        category: "Furniture"
+      },
+      {
+        name: "Office Desk",
+        price: 120,
+        image: "https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8b2ZmaWNlJTIwZGVza3xlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=500&q=60",
+        category: "Furniture"
+      },
+      
+      // Appliances
+      {
+        name: "Smart Refrigerator",
+        price: 350,
+        image: "https://images.unsplash.com/photo-1571175443880-49e1d25b2bc5?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8cmVmcmlnZXJhdG9yfGVufDB8fDB8fHww&auto=format&fit=crop&w=500&q=60",
+        category: "Appliances"
+      },
+      {
+        name: "Washing Machine",
+        price: 200,
+        image: "https://images.unsplash.com/photo-1626806787461-102c1bfaaea1?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8d2FzaGluZyUyMG1hY2hpbmV8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60",
+        category: "Appliances"
+      },
+      {
+        name: "Air Conditioner",
+        price: 300,
+        image: "https://images.unsplash.com/photo-1600607688969-a5bfcd646154?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8YWlyJTIwY29uZGl0aW9uZXJ8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60",
+        category: "Appliances"
+      },
+      
+      // Cameras
+      {
+        name: "Canon EOS R5",
+        price: 500,
+        image: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8Y2FtZXJhfGVufDB8fDB8fHww&auto=format&fit=crop&w=500&q=60",
+        category: "Cameras"
+      },
+      {
+        name: "Sony A7 III",
+        price: 450,
+        image: "https://images.unsplash.com/photo-1512790182412-b19e6d62bc39?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8c29ueSUyMGNhbWVyYXxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=500&q=60",
+        category: "Cameras"
+      },
+      {
+        name: "DJI Mavic Air 2",
+        price: 400,
+        image: "https://images.unsplash.com/photo-1579829366248-204fe8413f31?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8ZHJvbmV8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60",
+        category: "Cameras"
+      },
+      
+      // Outdoor
+      {
+        name: "Camping Tent",
+        price: 80,
+        image: "https://images.unsplash.com/photo-1523987355523-c7b5b0dd90a7?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8dGVudHxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=500&q=60",
+        category: "Outdoor"
+      },
+      {
+        name: "Mountain Bike",
+        price: 200,
+        image: "https://images.unsplash.com/photo-1485965120184-e220f721d03e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8YmlrZXxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=500&q=60",
+        category: "Outdoor"
+      },
+      {
+        name: "Kayak",
+        price: 150,
+        image: "https://images.unsplash.com/photo-1551632811-561732d1e306?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8a2F5YWt8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60",
+        category: "Outdoor"
+      },
+      
+      // Tools
+      {
+        name: "Power Drill Set",
+        price: 60,
+        image: "https://images.unsplash.com/photo-1586985289688-ca3cf47d3e6e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8cG93ZXIlMjBkcmlsbHxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=500&q=60",
+        category: "Tools"
+      },
+      {
+        name: "Pressure Washer",
+        price: 90,
+        image: "https://images.unsplash.com/photo-1596638787647-904d822d751e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MXx8cHJlc3N1cmUlMjB3YXNoZXJ8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60",
+        category: "Tools"
+      },
+      {
+        name: "Tool Chest",
+        price: 70,
+        image: "https://images.unsplash.com/photo-1594708767771-a7509adf5b0d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MXx8dG9vbCUyMGNoZXN0fGVufDB8fDB8fHww&auto=format&fit=crop&w=500&q=60",
+        category: "Tools"
+      },
+      
+      // Vehicles
+      {
+        name: "Electric Scooter",
+        price: 120,
+        image: "https://images.unsplash.com/photo-1633613286848-e6f43bbafb8d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8ZWxlY3RyaWMlMjBzY29vdGVyfGVufDB8fDB8fHww&auto=format&fit=crop&w=500&q=60",
+        category: "Vehicles"
+      },
+      {
+        name: "Mountain Bike Pro",
+        price: 180,
+        image: "https://images.unsplash.com/photo-1507035895480-2b3156c31fc8?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8bW91bnRhaW4lMjBiaWtlfGVufDB8fDB8fHww&auto=format&fit=crop&w=500&q=60",
+        category: "Vehicles"
+      },
+      {
+        name: "Cargo Van",
+        price: 400,
+        image: "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8Y2FyZ28lMjB2YW58ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60",
+        category: "Vehicles"
+      },
+      
+      // Fashion
+      {
+        name: "Designer Handbag",
+        price: 200,
+        image: "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8aGFuZGJhZ3xlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=500&q=60",
+        category: "Fashion"
+      },
+      {
+        name: "Evening Gown",
+        price: 150,
+        image: "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8ZHJlc3N8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60",
+        category: "Fashion"
+      },
+      {
+        name: "Men's Suit",
+        price: 180,
+        image: "https://images.unsplash.com/photo-1598033129183-c4f50c736f10?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8bWVucyUyMHN1aXR8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60",
+        category: "Fashion"
+      }
+    ];
+
+    function renderProducts(list) {
+      document.getElementById('profile-section').style.display = 'none';
+      document.getElementById('category-section').style.display = 'block';
+      const productList = document.getElementById('product-list');
+      productList.innerHTML = '';
+      list.forEach(item => {
+        const col = document.createElement('div');
+        col.className = 'col-md-4 mb-4';
+        const favs = JSON.parse(localStorage.getItem("favourites")) || [];
+        const cart = JSON.parse(localStorage.getItem("cart")) || [];
+        const isFav = favs.includes(item.name);
+        const isCart = cart.includes(item.name);
+        col.innerHTML = `
+          <div class="card product-card position-relative">
+            <button class="fav-btn-top-right" onclick="addToFavourites('${item.name}', this)">
+              <i class="fa-solid fa-heart ${isFav ? 'favourite-active' : ''}"></i>
+            </button>
+            <img src="${item.image}" class="card-img-top" alt="${item.name}">
+            <div class="card-body">
+              <h5 class="card-title">${item.name}</h5>
+              <p class="card-text">Rent: ₹${item.price}/day</p>
+              <button class="btn ${isCart ? 'btn-danger' : 'btn-success'} cart-btn" onclick="addToCart('${item.name}', this)">
+                ${isCart ? 'Remove from Cart' : 'Add to Cart'}
+              </button>
+            </div>
+          </div>`;
+        productList.appendChild(col);
+      });
+    }
+
+    function addToCart(itemName, btn) {
+      let cart = JSON.parse(localStorage.getItem("cart")) || [];
+      const index = cart.indexOf(itemName);
+      if (index >= 0) {
+        cart.splice(index, 1);
+        btn.innerHTML = "Add to Cart";
+        btn.classList.remove("btn-danger");
+        btn.classList.add("btn-success");
+      } else {
+        cart.push(itemName);
+        btn.innerHTML = "Remove from Cart";
+        btn.classList.remove("btn-success");
+        btn.classList.add("btn-danger");
+      }
+      localStorage.setItem("cart", JSON.stringify(cart));
+    }
+
+    function addToFavourites(itemName, btn) {
+      let favs = JSON.parse(localStorage.getItem("favourites")) || [];
+      const index = favs.indexOf(itemName);
+      const icon = btn.querySelector("i");
+      if (index >= 0) {
+        favs.splice(index, 1);
+        if (icon) icon.classList.remove("favourite-active");
+      } else {
+        favs.push(itemName);
+        if (icon) icon.classList.add("favourite-active");
+      }
+      localStorage.setItem("favourites", JSON.stringify(favs));
+    }
+
+    function viewFavourites() {
+      const favs = JSON.parse(localStorage.getItem("favourites")) || [];
+      const filtered = items.filter(item => favs.includes(item.name));
+      renderProducts(filtered);
+    }
+
+    function viewCart() {
+      const cart = JSON.parse(localStorage.getItem("cart")) || [];
+      const filtered = items.filter(item => cart.includes(item.name));
+      renderProducts(filtered);
+    }
+
+    function viewOrders() {
+      alert("Order confirmation feature will be added soon.");
+    }
+
+    function viewProfile() {
+      document.getElementById('category-section').style.display = 'none';
+      document.getElementById('profile-section').style.display = 'block';
+      document.getElementById('profile-email').innerText = document.getElementById('email').value;
+    }
+
+    function placeOrder() {
+      localStorage.removeItem("cart");
+      alert("Your order has been placed successfully!");
+      renderProducts(items);
+    }
+
+    function filterCategory(cat) {
+      const filtered = items.filter(item => item.category === cat);
+      renderProducts(filtered);
+    }
+
+    function searchItems() {
+      const term = document.getElementById("searchInput").value.toLowerCase();
+      const filtered = items.filter(item => item.name.toLowerCase().includes(term));
+      renderProducts(filtered);
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      document.getElementById('auth-section').style.display = 'none';
+      document.getElementById('main-section').style.display = 'block';
+      renderProducts(items);
+    }
+
+    function toggleDarkMode() {
+      document.body.classList.toggle("dark-mode");
+    }
+  </script>
+</body>
+</html>
